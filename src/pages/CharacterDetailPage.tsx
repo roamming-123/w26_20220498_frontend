@@ -29,13 +29,14 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { CharacterForm } from '@/components/CharacterForm'
+import { getCharacterImage } from '@/lib/characterImages'
+import { getApiErrorMessage } from '@/lib/error'
+import { formatDate } from '@/lib/format'
 import {
   useCharacter,
   useDeleteCharacter,
   useUpdateCharacter,
 } from '@/hooks/useCharacters'
-import { getApiErrorMessage } from '@/lib/error'
-import { formatDate } from '@/lib/format'
 
 function DetailSkeleton() {
   return (
@@ -177,6 +178,7 @@ export function CharacterDetailPage() {
   }
 
   const searchUrl = `https://www.google.com/search?q=${encodeURIComponent(`${character.name} 캐릭터`)}`
+  const imageUrl = getCharacterImage(character.name, character.id)
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
@@ -199,9 +201,33 @@ export function CharacterDetailPage() {
               aria-hidden="true"
               className="absolute -bottom-24 -left-14 size-56 rounded-full border border-white/15"
             />
-            <div className="relative flex size-36 items-center justify-center rounded-full bg-white/15 text-white shadow-2xl ring-1 ring-white/25 backdrop-blur-sm">
-              <UserRound className="size-16" />
-            </div>
+            {imageUrl ? (
+              <>
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-[radial-gradient(circle_at_50%_35%,rgba(255,255,255,0.35),transparent_65%)]"
+                />
+                <img
+                  src={imageUrl}
+                  alt={`${character.name} 이미지`}
+                  className="relative z-10 h-full w-full object-contain p-4 drop-shadow-[0_14px_28px_rgba(0,0,0,0.28)]"
+                  onError={(event) => {
+                    event.currentTarget.style.display = 'none'
+                    const fallback = event.currentTarget.nextElementSibling
+                    if (fallback instanceof HTMLElement) fallback.style.display = 'flex'
+                  }}
+                />
+                <div className="absolute inset-0 z-10 hidden items-center justify-center">
+                  <div className="flex size-36 items-center justify-center rounded-full bg-white/15 text-white shadow-2xl ring-1 ring-white/25 backdrop-blur-sm">
+                    <UserRound className="size-16" />
+                  </div>
+                </div>
+              </>
+            ) : (
+              <div className="relative flex size-36 items-center justify-center rounded-full bg-white/15 text-white shadow-2xl ring-1 ring-white/25 backdrop-blur-sm">
+                <UserRound className="size-16" />
+              </div>
+            )}
           </div>
 
           <CardContent className="flex flex-col justify-center p-6 sm:p-8">
@@ -297,3 +323,4 @@ export function CharacterDetailPage() {
     </div>
   )
 }
+

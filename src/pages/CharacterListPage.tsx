@@ -4,8 +4,9 @@ import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
-import { useCharacters } from '@/hooks/useCharacters'
+import { getCharacterImage } from '@/lib/characterImages'
 import { getApiErrorMessage } from '@/lib/error'
+import { useCharacters } from '@/hooks/useCharacters'
 import { useAuthStore } from '@/store/useAuthStore'
 
 const coverGradients = [
@@ -130,60 +131,91 @@ export function CharacterListPage() {
 
       {!isPending && !isError && characters && characters.length > 0 && (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {characters.map((character) => (
-            <Link
-              key={character.id}
-              to={`/characters/${character.id}`}
-              className="group block h-full rounded-xl focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-            >
-              <Card className="h-full gap-0 p-0 transition-all duration-300 group-hover:-translate-y-1 group-hover:shadow-xl group-hover:shadow-primary/10">
-                <div
-                  className={`relative flex h-32 items-center justify-center overflow-hidden bg-gradient-to-br ${getCoverGradient(character.id)}`}
-                >
+          {characters.map((character) => {
+            const imageUrl = getCharacterImage(character.name, character.id)
+
+            return (
+              <Link
+                key={character.id}
+                to={`/characters/${character.id}`}
+                className="group block h-full rounded-xl focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+              >
+                <Card className="h-full gap-0 p-0 transition-all duration-300 group-hover:-translate-y-1 group-hover:shadow-xl group-hover:shadow-primary/10">
                   <div
-                    aria-hidden="true"
-                    className="absolute -right-10 -top-12 size-36 rounded-full border border-white/20"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="absolute -bottom-20 -left-12 size-44 rounded-full border border-white/15"
-                  />
-                  <div className="flex size-20 items-center justify-center rounded-full bg-white/15 text-white shadow-lg ring-1 ring-white/25 backdrop-blur-sm transition-transform duration-500 group-hover:scale-105">
-                    <UserRound className="size-10" />
+                    className={`relative flex h-32 items-center justify-center overflow-hidden bg-gradient-to-br ${getCoverGradient(character.id)}`}
+                  >
+                    <div
+                      aria-hidden="true"
+                      className="absolute -right-10 -top-12 size-36 rounded-full border border-white/20"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="absolute -bottom-20 -left-12 size-44 rounded-full border border-white/15"
+                    />
+
+                    {imageUrl ? (
+                      <>
+                        <div
+                          aria-hidden="true"
+                          className="absolute inset-0 bg-[radial-gradient(circle_at_50%_35%,rgba(255,255,255,0.35),transparent_65%)]"
+                        />
+                        <img
+                          src={imageUrl}
+                          alt={`${character.name} 이미지`}
+                          loading="lazy"
+                          className="relative z-10 h-full w-full object-contain p-2 drop-shadow-[0_10px_20px_rgba(0,0,0,0.25)] transition-transform duration-500 group-hover:scale-105"
+                          onError={(event) => {
+                            event.currentTarget.style.display = 'none'
+                            const fallback = event.currentTarget.nextElementSibling
+                            if (fallback instanceof HTMLElement) fallback.style.display = 'flex'
+                          }}
+                        />
+                        <div className="absolute inset-0 z-10 hidden items-center justify-center text-white">
+                          <div className="flex size-20 items-center justify-center rounded-full bg-white/15 text-white shadow-lg ring-1 ring-white/25 backdrop-blur-sm">
+                            <UserRound className="size-10" />
+                          </div>
+                        </div>
+                      </>
+                    ) : (
+                      <div className="flex size-20 items-center justify-center rounded-full bg-white/15 text-white shadow-lg ring-1 ring-white/25 backdrop-blur-sm transition-transform duration-500 group-hover:scale-105">
+                        <UserRound className="size-10" />
+                      </div>
+                    )}
+
+                    {character.faction && (
+                      <span className="absolute right-3 top-3 z-20 inline-flex max-w-[60%] items-center gap-1 truncate rounded-full bg-black/25 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-sm">
+                        <BadgeInfo className="size-3" />
+                        {character.faction}
+                      </span>
+                    )}
                   </div>
 
-                  {character.faction && (
-                    <span className="absolute right-3 top-3 inline-flex max-w-[60%] items-center gap-1 truncate rounded-full bg-black/25 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-sm">
-                      <BadgeInfo className="size-3" />
-                      {character.faction}
-                    </span>
-                  )}
-                </div>
+                  <CardContent className="flex flex-1 flex-col p-5">
+                    <div className="min-w-0">
+                      <h2 className="truncate text-lg font-bold tracking-tight transition-colors group-hover:text-primary">
+                        {character.name}
+                      </h2>
+                      <p className="mt-0.5 truncate text-sm text-muted-foreground">
+                        {character.role || '역할 미정'}
+                      </p>
+                    </div>
 
-                <CardContent className="flex flex-1 flex-col p-5">
-                  <div className="min-w-0">
-                    <h2 className="truncate text-lg font-bold tracking-tight transition-colors group-hover:text-primary">
-                      {character.name}
-                    </h2>
-                    <p className="mt-0.5 truncate text-sm text-muted-foreground">
-                      {character.role || '역할 미정'}
+                    <p className="mt-4 line-clamp-4 flex-1 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
+                      {character.description}
                     </p>
-                  </div>
 
-                  <p className="mt-4 line-clamp-4 flex-1 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
-                    {character.description}
-                  </p>
-
-                  <div className="mt-5 flex items-center justify-end gap-1 border-t pt-3 text-xs font-semibold text-primary">
-                    자세히 보기
-                    <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
-          ))}
+                    <div className="mt-5 flex items-center justify-end gap-1 border-t pt-3 text-xs font-semibold text-primary">
+                      자세히 보기
+                      <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+                    </div>
+                  </CardContent>
+                </Card>
+              </Link>
+            )
+          })}
         </div>
       )}
     </div>
   )
 }
+
