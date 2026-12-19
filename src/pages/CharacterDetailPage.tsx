@@ -177,7 +177,7 @@ export function CharacterDetailPage() {
     )
   }
 
-  const searchUrl = `https://www.google.com/search?q=${encodeURIComponent(`${character.name} 캐릭터`)}`
+  const searchUrl = `https://www.google.com/search?q=${encodeURIComponent(`도깨비의 세계 ${character.name} 캐릭터`)}`
   const imageUrl = getCharacterImage(character.name, character.id)
 
   return (
